@@ -67,11 +67,19 @@ class ImpersonationController extends Controller
 
         $adminPanel = Filament::getPanel('admin');
         $firstTenant = $user->getTenants($adminPanel)->first();
-        if ($firstTenant) {
-            return redirect()->to(route('filament.admin.pages.dashboard', ['tenant' => $firstTenant]));
+        if (!$firstTenant) {
+            $firstTenant = Client::firstOrCreate(
+                ['id' => 'luxe-homes'],
+                [
+                    'name' => 'Luxe Homes',
+                    'email' => $user->email,
+                    'primary_color' => '#d4af37',
+                ]
+            );
+            $user->clients()->syncWithoutDetaching([$firstTenant->id]);
         }
 
-        return redirect('/admin');
+        return redirect()->to(route('filament.admin.pages.dashboard', ['tenant' => $firstTenant]));
     }
 
     public function stop(Request $request)

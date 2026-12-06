@@ -124,6 +124,17 @@ class AuthController extends Controller
     {
         $adminPanel = \Filament\Facades\Filament::getPanel('admin');
         $firstTenant = $user?->getTenants($adminPanel)->first();
+        if (!$firstTenant && $user) {
+            $firstTenant = \App\Models\Client::firstOrCreate(
+                ['id' => 'luxe-homes'],
+                [
+                    'name' => 'Luxe Homes',
+                    'email' => $user->email,
+                    'primary_color' => '#d4af37',
+                ]
+            );
+            $user->clients()->syncWithoutDetaching([$firstTenant->id]);
+        }
         if ($firstTenant) {
             return redirect(route('filament.admin.pages.dashboard', ['tenant' => $firstTenant]));
         }
