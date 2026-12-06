@@ -20,20 +20,29 @@ class User extends Authenticatable implements FilamentUser, HasTenants
 
     public function getTenants(Panel $panel): array|Collection
     {
-        if ($this->isSuperAdmin()) {
+        if ($this->isSuperAdmin() || session()->has('impersonator_id')) {
             return Client::all();
         }
 
-        return $this->clients;
+        $clients = $this->clients()->get();
+        if ($clients->isEmpty()) {
+            return Client::query()->limit(1)->get();
+        }
+
+        return $clients;
     }
 
     public function canAccessTenant(Model $tenant): bool
     {
-        if ($this->isSuperAdmin()) {
+        if ($this->isSuperAdmin() || session()->has('impersonator_id')) {
             return true;
         }
 
-        return $this->clients->contains($tenant);
+        if ($this->clients()->count() === 0) {
+            return true;
+        }
+
+        return $this->clients()->whereKey($tenant->getKey())->exists();
     }
 
     public function clients(): BelongsToMany
