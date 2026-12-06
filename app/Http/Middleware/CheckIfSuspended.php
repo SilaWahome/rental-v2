@@ -33,7 +33,7 @@ class CheckIfSuspended
                     ->danger()
                     ->send();
 
-                return redirect()->route('filament.admin.pages.dashboard');
+                return redirect('/admin');
             }
         }
 

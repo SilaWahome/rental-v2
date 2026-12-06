@@ -15,7 +15,7 @@ class AuthController extends Controller
     public function showAdminLogin(Request $request)
     {
         if (Auth::guard('web')->check()) {
-            return redirect(route('filament.admin.pages.dashboard'));
+            return $this->redirectToAdmin(Auth::guard('web')->user());
         }
         return view('auth.admin-login', ['panel' => 'admin']);
     }
@@ -73,7 +73,7 @@ class AuthController extends Controller
                 return redirect(route('filament.saas.pages.dashboard'));
             }
 
-            return redirect(route('filament.admin.pages.dashboard'));
+            return $this->redirectToAdmin($user);
         }
 
         RateLimiter::hit($key, 60);
@@ -118,6 +118,16 @@ class AuthController extends Controller
 
         RateLimiter::hit($key, 60);
         return back()->withErrors(['email' => 'The provided credentials do not match our records.'])->withInput(['email' => $request->email]);
+    }
+
+    protected function redirectToAdmin($user)
+    {
+        $adminPanel = \Filament\Facades\Filament::getPanel('admin');
+        $firstTenant = $user?->getTenants($adminPanel)->first();
+        if ($firstTenant) {
+            return redirect(route('filament.admin.pages.dashboard', ['tenant' => $firstTenant]));
+        }
+        return redirect('/admin');
     }
 
     /**
