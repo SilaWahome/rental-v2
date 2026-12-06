@@ -33,12 +33,19 @@ class UsersTable
                     ->requiresConfirmation()
                     ->modalDescription('Are you sure you want to login as this user? You will be redirected to their property dashboard.')
                     ->action(function ($record) {
-                        auth()->login($record);
-                        session()->regenerate();
+                        $impersonatorId = \Illuminate\Support\Facades\Auth::guard('web')->id();
+                        session()->put('impersonator_id', $impersonatorId);
 
-                        if (method_exists($record, 'canAccessPanel') && $record->canAccessPanel(\Filament\Facades\Filament::getPanel('tenant'))) {
-                            return redirect('/tenant');
+                        \Illuminate\Support\Facades\Auth::guard('web')->login($record);
+                        session()->put('password_hash_web', $record->getAuthPassword());
+                        session()->save();
+
+                        $adminPanel = \Filament\Facades\Filament::getPanel('admin');
+                        $firstTenant = $record->getTenants($adminPanel)->first();
+                        if ($firstTenant) {
+                            return redirect()->to(route('filament.admin.pages.dashboard', ['tenant' => $firstTenant]));
                         }
+
                         return redirect('/admin');
                     }),
                 \Filament\Actions\Action::make('suspend')

@@ -43,10 +43,17 @@ class ClientsTable
                     ->modalDescription('Are you sure you want to login as this organization? You will be redirected to their property dashboard.')
                     ->action(function ($record) {
                         $user = \App\Models\User::where('email', $record->email)->first();
-                        
+
                         if ($user) {
+                            $impersonatorId = \Illuminate\Support\Facades\Auth::guard('web')->id();
+                            $user->clients()->syncWithoutDetaching([$record->id]);
+
+                            session()->put('impersonator_id', $impersonatorId);
                             \Illuminate\Support\Facades\Auth::guard('web')->login($user);
-                            return redirect()->to('/admin');
+                            session()->put('password_hash_web', $user->getAuthPassword());
+                            session()->save();
+
+                            return redirect()->to(route('filament.admin.pages.dashboard', ['tenant' => $record]));
                         }
 
                         \Filament\Notifications\Notification::make()
