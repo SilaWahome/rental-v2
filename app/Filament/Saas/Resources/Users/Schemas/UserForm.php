@@ -34,6 +34,9 @@ class UserForm
                     ])
                     ->required()
                     ->native(false),
+                \Filament\Forms\Components\Toggle::make('is_suspended')
+                    ->label('Suspended')
+                    ->default(false),
             ]);
 
     }

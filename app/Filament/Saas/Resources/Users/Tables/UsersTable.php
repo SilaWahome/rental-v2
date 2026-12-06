@@ -53,16 +53,28 @@ class UsersTable
                     ->icon('heroicon-o-no-symbol')
                     ->color('danger')
                     ->requiresConfirmation()
-                    ->modalDescription('Suspend this client? They will lose access to all property features and only see the dashboard.')
-                    ->visible(fn ($record) => ! $record->isSuspended())
-                    ->action(fn ($record) => $record->update(['is_suspended' => true])),
+                    ->modalDescription('Suspend this user? They will lose access to all panels.')
+                    ->visible(fn ($record) => ! $record->isSuspended() && $record->id !== auth()->id())
+                    ->action(function ($record) {
+                        $record->forceFill(['is_suspended' => true])->save();
+                        \Filament\Notifications\Notification::make()
+                            ->title('User suspended')
+                            ->warning()
+                            ->send();
+                    }),
                 \Filament\Actions\Action::make('unsuspend')
                     ->label('Unsuspend')
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
                     ->requiresConfirmation()
                     ->visible(fn ($record) => $record->isSuspended())
-                    ->action(fn ($record) => $record->update(['is_suspended' => false])),
+                    ->action(function ($record) {
+                        $record->forceFill(['is_suspended' => false])->save();
+                        \Filament\Notifications\Notification::make()
+                            ->title('User unsuspended')
+                            ->success()
+                            ->send();
+                    }),
                 EditAction::make(),
             ])
             ->toolbarActions([
