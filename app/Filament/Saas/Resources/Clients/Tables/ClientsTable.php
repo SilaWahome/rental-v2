@@ -39,29 +39,7 @@ class ClientsTable
                     ->label('Login As')
                     ->icon('heroicon-o-arrow-right-on-rectangle')
                     ->color('info')
-                    ->requiresConfirmation()
-                    ->modalDescription('Are you sure you want to login as this organization? You will be redirected to their property dashboard.')
-                    ->action(function ($record) {
-                        $user = \App\Models\User::where('email', $record->email)->first();
-
-                        if ($user) {
-                            $impersonatorId = \Illuminate\Support\Facades\Auth::guard('web')->id();
-                            $user->clients()->syncWithoutDetaching([$record->id]);
-
-                            session()->put('impersonator_id', $impersonatorId);
-                            \Illuminate\Support\Facades\Auth::guard('web')->login($user);
-                            session()->put('password_hash_web', $user->getAuthPassword());
-                            session()->save();
-
-                            return redirect()->to(route('filament.admin.pages.dashboard', ['tenant' => $record]));
-                        }
-
-                        \Filament\Notifications\Notification::make()
-                            ->title('User not found')
-                            ->body('No user account with email ' . $record->email . ' exists.')
-                            ->danger()
-                            ->send();
-                    }),
+                    ->url(fn ($record) => route('saas.impersonate.client', ['client' => $record->id])),
                 EditAction::make(),
             ])
             ->toolbarActions([

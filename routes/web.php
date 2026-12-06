@@ -7,6 +7,7 @@ use App\Http\Controllers\PesapalController;
 use App\Http\Controllers\PaystackController;
 use App\Http\Controllers\IotechController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\ImpersonationController;
 
 // ── Frontend Routes ──────────────────────────────────────────────────────────
 Route::get('/sitemap.xml', [App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap');
@@ -76,3 +77,8 @@ Route::post('/iotech/webhook', [IotechController::class, 'webhook'])->name('iote
 
 // ── Airbnb & Hotel Booking Route ─────────────────────────────────────────────
 Route::post('/houses/{house}/book', [BookingController::class, 'store'])->name('bookings.store');
+
+// ── SaaS Impersonation Routes ────────────────────────────────────────────────
+Route::get('/saas/impersonate/client/{client}', [ImpersonationController::class, 'impersonateClient'])->name('saas.impersonate.client');
+Route::get('/saas/impersonate/user/{user}', [ImpersonationController::class, 'impersonateUser'])->name('saas.impersonate.user');
+Route::get('/saas/stop-impersonating', [ImpersonationController::class, 'stop'])->name('saas.stop-impersonating');

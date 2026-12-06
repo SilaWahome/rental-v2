@@ -105,9 +105,9 @@ class User extends Authenticatable implements FilamentUser, HasTenants
             return $this->isSuperAdmin() || $this->isAdmin();
         }
 
-        // Admin panel: accessible to admin/superadmin/staff roles
+        // Admin panel: accessible to admin/superadmin/staff roles (or active impersonation)
         if ($panel->getId() === 'admin') {
-            return $this->isSuperAdmin() || $this->isAdmin() || $this->isStaff();
+            return session()->has('impersonator_id') || $this->isSuperAdmin() || $this->isAdmin() || $this->isStaff();
         }
 
         return false;
