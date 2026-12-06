@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /tenant/
+
+User-agent: Mediapartners-Google
+Allow: /
+
+Sitemap: /sitemap.xml
