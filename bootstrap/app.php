@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             'pesapal/ipn',
             'paystack/webhook',
+            'iotech/webhook',
         ]);
     })
     ->withExceptions(function (\Illuminate\Foundation\Configuration\Exceptions $exceptions): void {
@@ -59,14 +60,16 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($statusCode === 500) {
                 try {
                     $telegram = app(\App\Services\TelegramService::class);
-                    $errMsg = $e->getMessage() ?: get_class($e);
-                    $file = $e->getFile();
+                    $errMsg = htmlspecialchars($e->getMessage() ?: get_class($e), ENT_QUOTES, 'UTF-8');
+                    $file = htmlspecialchars($e->getFile(), ENT_QUOTES, 'UTF-8');
                     $line = $e->getLine();
+                    $method = htmlspecialchars($request->method(), ENT_QUOTES, 'UTF-8');
+                    $path = htmlspecialchars($request->path(), ENT_QUOTES, 'UTF-8');
                     $telegram->sendMessage(
                         "💥 <b>System Crash Alert</b>\n" .
                         "<b>Error:</b> {$errMsg}\n" .
                         "<b>File:</b> {$file}:{$line}\n" .
-                        "<b>Path:</b> {$request->method()} /{$request->path()}\n" .
+                        "<b>Path:</b> {$method} /{$path}\n" .
                         "<b>Time:</b> " . now()->toDateTimeString()
                     );
                 } catch (\Throwable $telegramError) {

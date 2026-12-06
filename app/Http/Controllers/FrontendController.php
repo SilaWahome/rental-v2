@@ -117,7 +117,7 @@ class FrontendController extends Controller
     public function locationFinancialReport(Request $request)
     {
         $user = \Illuminate\Support\Facades\Auth::guard('web')->user();
-        if (!$user || !($user->isAdmin() || $user->isSuperAdmin() || in_array($user->email, ['silaswahomeg@gmail.com']))) {
+        if (!$user || !($user->isAdmin() || $user->isSuperAdmin() || $user->isStaff())) {
             abort(403, 'Unauthorized access.');
         }
 

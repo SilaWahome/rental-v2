@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToClient;
 use Illuminate\Database\Eloquent\Model;
 
 class Payment extends Model
 {
-    protected $fillable = ['invoice_id', 'tenant_id', 'amount', 'payment_method', 'reference', 'payment_date'];
+    use BelongsToClient;
+
+    protected $fillable = ['client_id', 'invoice_id', 'tenant_id', 'amount', 'payment_method', 'reference', 'payment_date'];
 
     public function invoice()
     {

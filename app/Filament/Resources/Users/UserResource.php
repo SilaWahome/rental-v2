@@ -16,6 +16,7 @@ use UnitEnum;
 
 class UserResource extends Resource
 {
+    protected static bool $isScopedToTenant = false;
     protected static ?string $model = User::class;
     
     

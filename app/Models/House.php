@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToClient;
 use Illuminate\Database\Eloquent\Model;
 
 class House extends Model
 {
-    protected $fillable = ['location_id', 'house_number', 'type', 'rent', 'status', 'image', 'gallery', 'description', 'is_airbnb', 'tenant_id', 'is_selling', 'sale_currency', 'sale_price'];
+    use BelongsToClient;
+
+    protected $fillable = ['client_id', 'location_id', 'house_number', 'type', 'property_category', 'shop_name', 'floor_area_sqm', 'rent', 'status', 'image', 'gallery', 'description', 'is_airbnb', 'is_hotel', 'tenant_id', 'is_selling', 'sale_currency', 'sale_price'];
 
     public function tenant()
     {

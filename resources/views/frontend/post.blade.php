@@ -19,7 +19,12 @@
 
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="prose prose-lg prose-gray mx-auto prose-a:text-black hover:prose-a:text-gray-700">
-            {!! $post->content !!}
+            @php
+                $safeContent = strip_tags((string) $post->content, '<p><br><b><strong><i><em><u><ul><ol><li><h1><h2><h3><h4><blockquote><a><img>');
+                $safeContent = preg_replace('/\son[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $safeContent);
+                $safeContent = preg_replace('/\s(href|src)\s*=\s*(["\'])\s*javascript:[^"\']*\2/i', ' $1="#"', $safeContent);
+            @endphp
+            {!! $safeContent !!}
         </div>
 
         <hr class="my-16 border-gray-100">

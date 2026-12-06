@@ -16,12 +16,15 @@ class TrackVisit
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Only log GET requests that are not AJAX and are for the landing page
-        if ($request->isMethod('get') && !$request->ajax() && $request->is('/')) {
+        // Only log GET requests that are not AJAX, not bots, and are for the landing page
+        $ua = strtolower((string) $request->header('User-Agent', ''));
+        $isBot = $ua === '' || preg_match('/bot|crawl|spider|slurp|curl|wget|python/i', $ua) === 1;
+
+        if ($request->isMethod('get') && !$request->ajax() && !$isBot && $request->is('/')) {
             \App\Models\Visit::create([
                 'tenant_id' => null,
                 'ip_address' => $this->maskIp($request->ip()),
-                'user_agent' => $request->header('User-Agent'),
+                'user_agent' => substr((string) $request->header('User-Agent'), 0, 255),
             ]);
         }
 

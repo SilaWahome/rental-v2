@@ -56,4 +56,14 @@ return [
         'secret_key' => env('PAYSTACK_SECRET_KEY'),
         'public_key' => env('PAYSTACK_PUBLIC_KEY'),
     ],
+
+    'iotech' => [
+        'client_id' => env('IOTECH_CLIENT_ID', ''),
+        'client_secret' => env('IOTECH_CLIENT_SECRET', ''),
+        'wallet_id' => env('IOTECH_WALLET_ID', ''),
+        'auth_url' => env('IOTECH_AUTH_URL', 'https://id.iotec.io/connect/token'),
+        'base_url' => env('IOTECH_BASE_URL', 'https://pay.iotec.io'),
+        'sandbox' => env('IOTECH_SANDBOX', false),
+        'platform_fee_rate' => (float) env('PLATFORM_FEE_RATE', 0.10),
+    ],
 ];

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToClient;
 use Filament\Models\Contracts\HasTenants;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\Storage;
 
 class Tenant extends Authenticatable implements FilamentUser, HasTenants
 {
-    use HasUuids;
+    use HasUuids, BelongsToClient;
 
     public function getTenants(Panel $panel): array|Collection
     {
@@ -29,6 +30,7 @@ class Tenant extends Authenticatable implements FilamentUser, HasTenants
     }
 
     protected $fillable = [
+        'client_id',
         'name',
         'first_name',
         'last_name',

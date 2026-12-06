@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToClient;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\WaterGarbage;
 
 class Invoice extends Model
 {
-    protected $fillable = ['tenant_id', 'month', 'year', 'amount', 'status', 'notes'];
+    use BelongsToClient;
+
+    protected $fillable = ['client_id', 'tenant_id', 'month', 'year', 'amount', 'status', 'notes'];
 
     public function tenant()
     {

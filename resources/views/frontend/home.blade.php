@@ -7,30 +7,30 @@
 
 @section('content')
 <!-- Premium Hero Section -->
-<div class="relative bg-[#070b19] overflow-hidden h-[95vh] min-h-[700px] flex items-center justify-center rounded-b-[4rem] shadow-[0_20px_50px_rgba(212,175,55,0.1)]">
+<div class="relative bg-[#070b19] overflow-hidden min-h-[560px] md:h-[90vh] md:min-h-[680px] flex items-center justify-center rounded-b-[2.5rem] md:rounded-b-[4rem] shadow-[0_20px_50px_rgba(212,175,55,0.1)] py-24 md:py-0">
     <div class="absolute inset-0">
         <!-- Using the sample house image for the hero -->
-        <img src="{{ asset('storage/houses/luxury_1.png') }}" alt="Billion Dollar Luxury Estate" class="w-full h-full object-cover opacity-50 mix-blend-overlay scale-110 motion-safe:animate-slow-zoom">
+        <img src="{{ asset('storage/houses/luxury_1.png') }}" alt="Billion Dollar Luxury Estate" fetchpriority="high" class="w-full h-full object-cover opacity-45 scale-105 motion-safe:animate-slow-zoom">
         <div class="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black via-[#0a0a0a]/80 to-transparent"></div>
         <div class="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-black/80 to-transparent"></div>
     </div>
     
-    <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center mt-20 animate-fade-in-up">
-        <p class="text-[#d4af37] tracking-[0.3em] text-sm md:text-md uppercase font-semibold mb-6">Welcome to Unparalleled Luxury</p>
-        <h1 class="text-5xl md:text-7xl lg:text-8xl font-extralight text-white mb-8 tracking-tight leading-tight md:leading-[1.1] font-serif">
-            The Pinnacle of <br class="hidden md:block" /> <span class="font-bold text-transparent bg-clip-text bg-gradient-to-r from-white via-gray-200 to-gray-500">Modern Living</span>
+    <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center mt-8 md:mt-16 animate-fade-in-up">
+        <p class="text-[#d4af37] tracking-[0.3em] text-xs md:text-sm uppercase font-semibold mb-4 md:mb-6">Welcome to Unparalleled Luxury</p>
+        <h1 class="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-extralight text-white mb-6 md:mb-8 tracking-tight leading-tight md:leading-[1.1] font-serif">
+            The Pinnacle of <br class="hidden md:block" /> <span class="font-bold text-transparent bg-clip-text bg-gradient-to-r from-white via-gray-200 to-gray-400">Modern Living</span>
         </h1>
-        <p class="mt-4 max-w-2xl mx-auto text-base md:text-xl text-gray-300 font-light mb-12 leading-relaxed px-4">
-            Curated selection of billion-dollar architectural masterpieces and exclusive penthouses. Experience the art of fine living with LUXEHOMES.
+        <p class="mt-4 max-w-2xl mx-auto text-base md:text-xl text-gray-300 font-light mb-8 md:mb-12 leading-relaxed px-4">
+            Curated selection of architectural masterpieces and exclusive penthouses. Experience the art of fine living with LUXEHOMES.
         </p>
-        <div class="flex flex-col sm:flex-row justify-center gap-6 px-4">
-            <a href="#vacant" class="bg-white text-black px-8 py-4 md:px-10 md:py-5 font-semibold text-sm uppercase tracking-widest hover:bg-[#d4af37] hover:text-white transition-all duration-500 shadow-[0_0_40px_rgba(255,255,255,0.1)] hover:shadow-[0_0_40px_rgba(212,175,55,0.4)] transform hover:-translate-y-1 text-center">Explore Properties</a>
-            <a href="{{ route('blog.index') }}" class="bg-transparent text-white border border-white/30 px-8 py-4 md:px-10 md:py-5 font-semibold text-sm uppercase tracking-widest hover:bg-white hover:text-black transition-all duration-500 text-center">Read the Journal</a>
+        <div class="flex flex-col sm:flex-row justify-center gap-4 sm:gap-6 px-4">
+            <a href="#vacant" class="bg-white text-black px-8 py-4 md:px-10 md:py-5 font-semibold text-sm uppercase tracking-widest hover:bg-[#d4af37] hover:text-white transition-all duration-500 shadow-[0_0_40px_rgba(255,255,255,0.1)] hover:shadow-[0_0_40px_rgba(212,175,55,0.4)] transform hover:-translate-y-1 text-center rounded-xl md:rounded-none">Explore Properties</a>
+            <a href="{{ route('blog.index') }}" class="bg-transparent text-white border border-white/30 px-8 py-4 md:px-10 md:py-5 font-semibold text-sm uppercase tracking-widest hover:bg-white hover:text-black transition-all duration-500 text-center rounded-xl md:rounded-none">Read the Journal</a>
         </div>
     </div>
 
     <!-- Scroll Indicator -->
-    <a href="#vacant" class="absolute bottom-10 left-1/2 transform -translate-x-1/2 flex flex-col items-center opacity-70 hover:opacity-100 transition-opacity duration-300">
+    <a href="#vacant" class="hidden md:flex absolute bottom-10 left-1/2 transform -translate-x-1/2 flex-col items-center opacity-70 hover:opacity-100 transition-opacity duration-300">
         <span class="text-xs text-white uppercase tracking-[0.2em] mb-3">Scroll to Explore</span>
         <div class="w-[1px] h-12 bg-white/30 relative overflow-hidden">
             <div class="w-full h-1/2 bg-white absolute top-0 animate-scroll-down"></div>
@@ -39,8 +39,8 @@
 </div>
 
 <!-- Premium Floating Filter Bar -->
-<div class="relative z-30 max-w-6xl mx-auto px-4 -mt-16 sm:px-6 lg:px-8">
-    <div class="bg-[#0a1024]/90 backdrop-blur-xl border border-[#d4af37]/30 p-8 rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.5),0_0_30px_rgba(212,175,55,0.15)] animate-fade-in-up delay-200">
+<div class="relative z-30 max-w-6xl mx-auto px-4 mt-6 md:-mt-16 sm:px-6 lg:px-8">
+    <div class="bg-[#0a1024]/95 backdrop-blur-xl border border-[#d4af37]/30 p-6 md:p-8 rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.5),0_0_30px_rgba(212,175,55,0.15)] animate-fade-in-up delay-200">
         <form action="{{ route('home') }}" method="GET" class="grid grid-cols-1 md:grid-cols-5 gap-6 items-end">
             <!-- Location Filter -->
             <div class="space-y-2">
@@ -307,10 +307,10 @@
 
                             <!-- Navigation Arrows (Shown on hover) -->
                             <div class="absolute inset-0 z-20 flex items-center justify-between px-4 opacity-0 group-hover/slider:opacity-100 transition-opacity duration-300" x-show="images.length > 1">
-                                <button @click.stop="prev()" class="p-2 rounded-full bg-black/50 text-white hover:bg-[#d4af37] transition-colors border border-white/20">
+                                <button type="button" aria-label="Previous image" @click.stop="prev()" class="p-2 rounded-full bg-black/50 text-white hover:bg-[#d4af37] transition-colors border border-white/20">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
                                 </button>
-                                <button @click.stop="next()" class="p-2 rounded-full bg-black/50 text-white hover:bg-[#d4af37] transition-colors border border-white/20">
+                                <button type="button" aria-label="Next image" @click.stop="next()" class="p-2 rounded-full bg-black/50 text-white hover:bg-[#d4af37] transition-colors border border-white/20">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                                 </button>
                             </div>
@@ -398,12 +398,18 @@
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         const activeCount = document.getElementById('active-visitors-count');
+        const statsWidget = document.getElementById('live-traffic-stats');
 
         function updateStats() {
-            fetch('/api/stats')
+            fetch('/api/stats', { priority: 'low' })
                 .then(response => response.json())
                 .then(data => {
-                    activeCount.innerText = data.active;
+                    const count = Number(data.active || 0);
+                    activeCount.innerText = count;
+                    if (statsWidget) {
+                        statsWidget.classList.toggle('hidden', count < 2);
+                        statsWidget.classList.toggle('flex', count >= 2);
+                    }
                 })
                 .catch(error => console.error('Error fetching stats:', error));
         }
@@ -414,7 +420,7 @@
 </script>
 
 <!-- Simplified Live Traffic Widget -->
-<div id="live-traffic-stats" class="fixed bottom-6 right-6 z-[100] flex items-center gap-3 bg-[#0a1024]/90 backdrop-blur-md border border-[#d4af37]/30 px-4 py-2.5 rounded-full shadow-[0_10px_30px_rgba(0,0,0,0.5),0_0_15px_rgba(212,175,55,0.1)] hover:scale-105 transition-all duration-300 group">
+<div id="live-traffic-stats" class="hidden fixed bottom-6 right-6 z-[100] items-center gap-3 bg-[#0a1024]/90 backdrop-blur-md border border-[#d4af37]/30 px-4 py-2.5 rounded-full shadow-[0_10px_30px_rgba(0,0,0,0.5),0_0_15px_rgba(212,175,55,0.1)] hover:scale-105 transition-all duration-300 group">
     <div class="relative flex h-2 w-2">
         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
         <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>

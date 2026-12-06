@@ -2,14 +2,18 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToClient;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class WaterGarbage extends Model
 {
+    use BelongsToClient;
+
     protected $table = 'utilities';
 
     protected $fillable = [
+        'client_id',
         'tenant_id',
         'month',
         'year',

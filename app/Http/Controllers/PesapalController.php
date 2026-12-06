@@ -9,6 +9,7 @@ use App\Services\PesapalService;
 use App\Services\PaymentAllocationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class PesapalController extends Controller
@@ -142,13 +143,23 @@ class PesapalController extends Controller
         $statusDescription = $statusResponse['payment_status_description'] ?? '';
 
         if (strtolower($statusDescription) === 'completed') {
+            $paidAmount = (float) ($statusResponse['amount'] ?? 0);
+            $paidCurrency = strtoupper((string) ($statusResponse['currency'] ?? $transaction->currency));
+            if ($paidAmount + 0.01 < (float) $transaction->amount || $paidCurrency !== strtoupper((string) $transaction->currency)) {
+                Log::warning('PesaPal callback amount/currency mismatch', ['merchant_reference' => $merchantRef]);
+                return redirect()->route('filament.tenant.pages.dashboard')
+                    ->with('error', 'Payment amount or currency mismatch detected.');
+            }
+
             // Process successful payment
             $this->processSuccessPayment($transaction, $statusResponse);
 
             return redirect()->route('filament.tenant.pages.dashboard')
                 ->with('success', 'Payment processed successfully! Your receipt and ledger have been updated.');
         } else {
-            $transaction->update(['status' => 'failed']);
+            if ($transaction->status === 'pending') {
+                $transaction->update(['status' => 'failed']);
+            }
             
             return redirect()->route('filament.tenant.pages.dashboard')
                 ->with('error', 'Payment failed or was canceled. Reason: ' . ($statusDescription ?: 'Unknown'));
@@ -187,10 +198,19 @@ class PesapalController extends Controller
         $statusDescription = $statusResponse['payment_status_description'] ?? '';
 
         if (strtolower($statusDescription) === 'completed') {
+            $paidAmount = (float) ($statusResponse['amount'] ?? 0);
+            $paidCurrency = strtoupper((string) ($statusResponse['currency'] ?? $transaction->currency));
+            if ($paidAmount + 0.01 < (float) $transaction->amount || $paidCurrency !== strtoupper((string) $transaction->currency)) {
+                Log::warning('PesaPal IPN amount/currency mismatch', ['merchant_reference' => $merchantRef]);
+                return response()->json(['status' => 'error', 'message' => 'Amount or currency mismatch'], 400);
+            }
+
             $this->processSuccessPayment($transaction, $statusResponse);
             return response()->json(['status' => 'success', 'message' => 'Payment processed']);
         } else {
-            $transaction->update(['status' => 'failed']);
+            if ($transaction->status === 'pending') {
+                $transaction->update(['status' => 'failed']);
+            }
             return response()->json(['status' => 'success', 'message' => 'Payment marked failed']);
         }
     }
@@ -200,20 +220,31 @@ class PesapalController extends Controller
      */
     protected function processSuccessPayment(PesapalTransaction $transaction, array $statusResponse)
     {
-        $transaction->update(['status' => 'completed']);
+        DB::transaction(function () use ($transaction, $statusResponse) {
+            $locked = PesapalTransaction::whereKey($transaction->id)->lockForUpdate()->first();
+            if (!$locked || $locked->status === 'completed') {
+                return;
+            }
 
-        $tenant = Tenant::find($transaction->tenant_id);
-        $invoice = Invoice::find($transaction->invoice_id);
-        $method = $statusResponse['payment_method'] ?? 'PesaPal';
-        $ref = $transaction->pesapal_tracking_id ?: $transaction->merchant_reference;
+            $locked->update(['status' => 'completed']);
 
-        // Run the allocation engine to distribute the funds
-        $this->allocationService->allocate(
-            $tenant,
-            (float) $transaction->amount,
-            $method,
-            $ref,
-            $invoice
-        );
+            $tenant = Tenant::find($locked->tenant_id);
+            $invoice = Invoice::find($locked->invoice_id);
+            if (!$tenant) {
+                return;
+            }
+
+            $method = $statusResponse['payment_method'] ?? 'PesaPal';
+            $ref = $locked->pesapal_tracking_id ?: $locked->merchant_reference;
+
+            // Run the allocation engine to distribute the funds
+            $this->allocationService->allocate(
+                $tenant,
+                (float) $locked->amount,
+                $method,
+                $ref,
+                $invoice
+            );
+        });
     }
 }

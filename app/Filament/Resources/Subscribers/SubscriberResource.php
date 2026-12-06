@@ -17,6 +17,7 @@ use UnitEnum;
 
 class SubscriberResource extends Resource
 {
+    protected static bool $isScopedToTenant = false;
     protected static ?string $model = Subscriber::class;
 
 

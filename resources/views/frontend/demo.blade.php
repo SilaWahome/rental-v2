@@ -37,9 +37,12 @@
                         This demo account bypasses all security restrictions, including mandatory photo verification and link-specific locking, allowing you to explore the dashboard immediately.
                     </p>
                 </div>
-                <a href="{{ route('filament.tenant.auth.login') }}" class="w-full bg-white text-black text-center py-5 font-bold uppercase tracking-widest hover:bg-[#d4af37] hover:text-white transition-all duration-500 shadow-2xl">
-                    Launch Dashboard &rarr;
-                </a>
+                <form action="{{ route('demo.login') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="w-full bg-white text-black text-center py-5 font-bold uppercase tracking-widest hover:bg-[#d4af37] hover:text-white transition-all duration-500 shadow-2xl cursor-pointer">
+                        Launch Tenant Demo &rarr;
+                    </button>
+                </form>
             </div>
         </div>
 

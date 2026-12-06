@@ -8,6 +8,7 @@ use App\Models\PaystackTransaction;
 use App\Services\PaystackService;
 use App\Services\PaymentAllocationService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 
@@ -25,7 +26,7 @@ class PaystackController extends Controller
     /**
      * Initiate Payment & Redirect to Paystack
      */
-    public function initiatePayment(Request $request)
+    public function initiatePayment(Invoice $invoice, Request $request)
     {
         $tenant = Auth::guard('tenant')->user();
         if (!$tenant) {
@@ -33,20 +34,17 @@ class PaystackController extends Controller
                 ->with('error', 'Please log in to continue.');
         }
 
-        $validated = $request->validate([
-            'invoice' => 'required|integer|exists:invoices,id',
-            'amount' => 'required|numeric|min:1',
-            'currency' => 'required|string|in:KES,kes',
-        ]);
-
-        $invoice = Invoice::findOrFail($validated['invoice']);
         if ($tenant->id !== $invoice->tenant_id) {
             abort(403, 'Unauthorized action.');
         }
 
-        $tenant = Tenant::findOrFail($invoice->tenant_id);
+        $validated = $request->validate([
+            'amount' => 'required|numeric|min:1',
+            'currency' => 'required|string|in:KES,kes',
+        ]);
+
         $amount = (float) $validated['amount'];
-        $currency = $validated['currency'];
+        $currency = strtoupper($validated['currency']);
 
         $callbackUrl = route('paystack.callback');
         $metadata = [
@@ -102,13 +100,31 @@ class PaystackController extends Controller
 
         $verification = $this->paystackService->verifyTransaction($reference);
 
-        if ($verification && strtolower($verification['status']) === 'success') {
+        if ($verification && strtolower($verification['status'] ?? '') === 'success') {
+            $expectedMinor = (int) round((float) $transaction->amount * 100);
+            $paidMinor = (int) ($verification['amount'] ?? 0);
+            $paidCurrency = strtoupper((string) ($verification['currency'] ?? ''));
+
+            if ($paidMinor < $expectedMinor || $paidCurrency !== strtoupper((string) $transaction->currency)) {
+                Log::warning('Paystack callback amount/currency mismatch', [
+                    'reference' => $reference,
+                    'expected_minor' => $expectedMinor,
+                    'paid_minor' => $paidMinor,
+                    'expected_currency' => $transaction->currency,
+                    'paid_currency' => $paidCurrency,
+                ]);
+                return redirect()->route('filament.tenant.pages.dashboard')
+                    ->with('error', 'Payment amount or currency mismatch detected.');
+            }
+
             $this->processSuccessPayment($transaction, $verification);
 
             return redirect()->route('filament.tenant.pages.dashboard')
                 ->with('success', 'Payment processed successfully! Your receipt and ledger have been updated.');
         } else {
-            $transaction->update(['status' => 'failed']);
+            if ($transaction->status === 'pending') {
+                $transaction->update(['status' => 'failed']);
+            }
 
             return redirect()->route('filament.tenant.pages.dashboard')
                 ->with('error', 'Paystack payment verification failed or transaction was abandoned.');
@@ -120,10 +136,16 @@ class PaystackController extends Controller
      */
     public function webhook(Request $request)
     {
-        $signature = $request->header('x-paystack-signature');
-        $secret = config('services.paystack.secret_key') ?: '';
+        $signature = (string) $request->header('x-paystack-signature', '');
+        $secret = (string) config('services.paystack.secret_key', '');
 
-        if (!$signature || $signature !== hash_hmac('sha512', $request->getContent(), $secret)) {
+        if ($secret === '') {
+            Log::error('Paystack webhook rejected: secret key is not configured.');
+            return response()->json(['status' => 'error', 'message' => 'Webhook misconfigured'], 500);
+        }
+
+        $expectedSignature = hash_hmac('sha512', $request->getContent(), $secret);
+        if ($signature === '' || !hash_equals($expectedSignature, $signature)) {
             return response()->json(['status' => 'error', 'message' => 'Invalid signature'], 400);
         }
 
@@ -131,12 +153,21 @@ class PaystackController extends Controller
         Log::info('Paystack Webhook event: ' . $event);
 
         if ($event === 'charge.success') {
-            $data = $request->input('data');
+            $data = $request->input('data', []);
             $reference = $data['reference'] ?? null;
 
             if ($reference) {
                 $transaction = PaystackTransaction::where('reference', $reference)->first();
                 if ($transaction && $transaction->status === 'pending') {
+                    $expectedMinor = (int) round((float) $transaction->amount * 100);
+                    $paidMinor = (int) ($data['amount'] ?? 0);
+                    $paidCurrency = strtoupper((string) ($data['currency'] ?? ''));
+
+                    if ($paidMinor < $expectedMinor || $paidCurrency !== strtoupper((string) $transaction->currency)) {
+                        Log::warning('Paystack webhook amount/currency mismatch', ['reference' => $reference]);
+                        return response()->json(['status' => 'error', 'message' => 'Amount or currency mismatch'], 400);
+                    }
+
                     $this->processSuccessPayment($transaction, $data);
                     return response()->json(['status' => 'success', 'message' => 'Processed charge.success']);
                 }
@@ -151,19 +182,29 @@ class PaystackController extends Controller
      */
     protected function processSuccessPayment(PaystackTransaction $transaction, array $data)
     {
-        $transaction->update(['status' => 'completed']);
+        DB::transaction(function () use ($transaction, $data) {
+            $locked = PaystackTransaction::whereKey($transaction->id)->lockForUpdate()->first();
+            if (!$locked || $locked->status === 'completed') {
+                return;
+            }
 
-        $tenant = Tenant::find($transaction->tenant_id);
-        $invoice = Invoice::find($transaction->invoice_id);
-        
-        $method = $data['channel'] ?? 'Paystack';
-        
-        $this->allocationService->allocate(
-            $tenant,
-            (float) $transaction->amount,
-            $method,
-            $transaction->reference,
-            $invoice
-        );
+            $locked->update(['status' => 'completed']);
+
+            $tenant = Tenant::find($locked->tenant_id);
+            $invoice = Invoice::find($locked->invoice_id);
+            if (!$tenant) {
+                return;
+            }
+
+            $method = $data['channel'] ?? 'Paystack';
+
+            $this->allocationService->allocate(
+                $tenant,
+                (float) $locked->amount,
+                $method,
+                $locked->reference,
+                $invoice
+            );
+        });
     }
 }

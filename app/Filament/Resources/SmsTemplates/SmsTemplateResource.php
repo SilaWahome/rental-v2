@@ -19,6 +19,7 @@ use UnitEnum;
 
 class SmsTemplateResource extends Resource
 {
+    protected static bool $isScopedToTenant = false;
     protected static ?string $model = SmsTemplate::class;
 
 

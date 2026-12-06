@@ -17,6 +17,7 @@ use UnitEnum;
 
 class CommentResource extends Resource
 {
+    protected static bool $isScopedToTenant = false;
     protected static ?string $model = Comment::class;
 
 

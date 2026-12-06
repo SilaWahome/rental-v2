@@ -28,6 +28,7 @@ class SaasPanelProvider extends PanelProvider
             ->path('saas')
             ->viteTheme('resources/css/filament/saas/saas-theme.css')
             ->login(\App\Filament\Pages\Auth\CustomLogin::class)
+            ->authGuard('web')
             ->font('Outfit')
             ->colors([
                 'primary' => '#d4af37',
@@ -60,6 +61,7 @@ class SaasPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 \App\Http\Middleware\FilamentRedirectToLogin::class,
+                \App\Http\Middleware\CheckIfSuspended::class,
             ]);
     }
 }

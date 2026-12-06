@@ -1,1 +1,0 @@
-SQLSTATE[23000]: Integrity constraint violation: 19 CHECK constraint failed: tax_type (Connection: sqlite, Database: rental_house, SQL: insert into "settings" ("currency", "tax_type", "company_name", "logo", "favicon", "updated_at", "created_at") values (KES, VAT, LuxeHomes, logos/main-logo.png, logos/favicon.png, 2026-04-02 09:46:50, 2026-04-02 09:46:50))

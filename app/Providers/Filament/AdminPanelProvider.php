@@ -37,9 +37,8 @@ class AdminPanelProvider extends PanelProvider
                 fn () => view('filament.custom-css') . view('filament.scripts'),
             )
             ->id('admin')
-
-
             ->path('admin')
+            ->tenant(\App\Models\Client::class, slugAttribute: 'id', ownershipRelationship: 'client')
             ->viteTheme('resources/css/filament/admin/admin-theme.css')
             ->login(\App\Filament\Pages\Auth\CustomLogin::class)
             ->authGuard('web')

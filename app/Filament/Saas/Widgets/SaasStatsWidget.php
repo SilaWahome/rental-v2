@@ -13,6 +13,8 @@ class SaasStatsWidget extends BaseWidget
         $totalClients = \App\Models\Client::count();
         $monthlyRevenue = $totalClients * 500000;
         $totalHosts = \App\Models\Tenant::count();
+        $iotechGross = (float) \App\Models\IotechTransaction::where('status', 'completed')->sum('gross_amount');
+        $platformFees = (float) \App\Models\IotechTransaction::where('status', 'completed')->sum('platform_fee');
 
         return [
             Stat::make('Total Organizations', $totalClients)
@@ -24,8 +26,8 @@ class SaasStatsWidget extends BaseWidget
                 ->description('Total signed up property/airbnb owners')
                 ->descriptionIcon('heroicon-m-users')
                 ->color('success'),
-            Stat::make('Estimated Monthly Revenue', 'UGX ' . number_format($monthlyRevenue))
-                ->description('Total collected across all organizations')
+            Stat::make('10% Platform Fee Revenue', 'UGX ' . number_format($platformFees, 2))
+                ->description('From UGX ' . number_format($iotechGross, 2) . ' ioTec volume')
                 ->descriptionIcon('heroicon-m-banknotes')
                 ->color('warning'),
         ];

@@ -20,6 +20,25 @@ class HouseForm
                     ->disabled()
                     ->dehydrated(false)
                     ->visible(fn ($livewire) => $livewire instanceof \Filament\Resources\Pages\EditRecord),
+                \Filament\Forms\Components\Select::make('property_category')
+                    ->label('Property Category')
+                    ->options([
+                        'residential' => 'Residential House / Apartment',
+                        'shop' => 'Commercial Shop / Retail Unit',
+                        'airbnb' => 'Airbnb / Short-Stay',
+                        'hotel' => 'Hotel Room / Suite',
+                    ])
+                    ->default('residential')
+                    ->required()
+                    ->live()
+                    ->native(false),
+                TextInput::make('shop_name')
+                    ->label('Shop / Business Name')
+                    ->visible(fn ($get) => $get('property_category') === 'shop'),
+                TextInput::make('floor_area_sqm')
+                    ->label('Floor Area (sqm)')
+                    ->numeric()
+                    ->visible(fn ($get) => $get('property_category') === 'shop'),
                 TextInput::make('type')
                     ->required(),
                 TextInput::make('rent')
@@ -54,6 +73,9 @@ class HouseForm
                 TextInput::make('description'),
                 \Filament\Forms\Components\Toggle::make('is_airbnb')
                     ->label('Is Airbnb?')
+                    ->default(false),
+                \Filament\Forms\Components\Toggle::make('is_hotel')
+                    ->label('Is Hotel Room?')
                     ->default(false),
                 \Filament\Forms\Components\Toggle::make('is_selling')
                     ->label('Mark for Sale?')

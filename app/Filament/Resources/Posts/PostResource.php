@@ -17,6 +17,7 @@ use UnitEnum;
 
 class PostResource extends Resource
 {
+    protected static bool $isScopedToTenant = false;
     protected static ?string $model = Post::class;
 
 

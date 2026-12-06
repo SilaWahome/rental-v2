@@ -23,6 +23,7 @@ use UnitEnum;
 
 class AuditLogResource extends Resource
 {
+    protected static bool $isScopedToTenant = false;
     protected static ?string $model = AuditLog::class;
 
     public static function canAccess(): bool

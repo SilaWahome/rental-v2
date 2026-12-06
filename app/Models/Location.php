@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToClient;
 use Illuminate\Database\Eloquent\Model;
 
 class Location extends Model
 {
-    protected $fillable = ['name', 'image', 'amenities', 'tenant_id'];
+    use BelongsToClient;
+
+    protected $fillable = ['client_id', 'name', 'image', 'amenities', 'tenant_id'];
 
     public function tenant()
     {

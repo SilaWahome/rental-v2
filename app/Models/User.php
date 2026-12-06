@@ -20,12 +20,25 @@ class User extends Authenticatable implements FilamentUser, HasTenants
 
     public function getTenants(Panel $panel): array|Collection
     {
-        return $this->tenants;
+        if ($this->isSuperAdmin()) {
+            return Client::all();
+        }
+
+        return $this->clients;
     }
 
     public function canAccessTenant(Model $tenant): bool
     {
-        return $this->tenants->contains($tenant);
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        return $this->clients->contains($tenant);
+    }
+
+    public function clients(): BelongsToMany
+    {
+        return $this->belongsToMany(Client::class, 'client_user', 'user_id', 'client_id');
     }
 
     public function tenants(): BelongsToMany
@@ -71,12 +84,13 @@ class User extends Authenticatable implements FilamentUser, HasTenants
 
     public function canAccessPanel(Panel $panel): bool
     {
-        // SaaS panel: accessible to superadmin/admin roles OR specific emails
+        if ($this->isSuspended()) {
+            return false;
+        }
+
+        // SaaS panel: accessible to superadmin/admin roles only
         if ($panel->getId() === 'saas') {
-            if ($this->isSuperAdmin() || $this->isAdmin()) {
-                return true;
-            }
-            return in_array($this->email, ['silaswahomeg@gmail.com', 'aquafina@daytoday.co.ke']);
+            return $this->isSuperAdmin() || $this->isAdmin();
         }
 
         // Admin panel: accessible to admin/superadmin/staff roles
@@ -84,15 +98,13 @@ class User extends Authenticatable implements FilamentUser, HasTenants
             return $this->isSuperAdmin() || $this->isAdmin() || $this->isStaff();
         }
 
-        // All other panels: allow any authenticated user
-        // Suspension is handled separately by the CheckIfSuspended middleware
-        return true;
+        return false;
     }
 
     public function isAdmin(): bool
     {
         $role = strtolower($this->role ?? '');
-        return in_array($role, ['admin', 'superadmin', 'staff']) || str_starts_with($role, 'supera');
+        return in_array($role, ['admin', 'superadmin'], true) || str_starts_with($role, 'supera');
     }
 
     public function isSuspended(): bool

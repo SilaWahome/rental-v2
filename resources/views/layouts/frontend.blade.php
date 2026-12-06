@@ -38,19 +38,8 @@
 
                 <!-- Auth / Portal Links (Desktop) -->
                 <div class="hidden md:flex items-center space-x-6">
-                    @php
-                        $currentHost = request()->getHost();
-                        $centralDomains = config('tenancy.central_domains', []);
-                        $isCentral = in_array($currentHost, $centralDomains);
-                    @endphp
-
-                    @if(!$isCentral)
-                        <a href="/tenant/login" class="text-xs uppercase tracking-widest font-semibold text-gray-400 hover:text-white transition-colors border-b border-transparent hover:border-white pb-1">Client Portal</a>
-                        <a href="/admin/login" class="border border-white/20 text-white px-6 py-2.5 text-xs uppercase tracking-widest font-semibold hover:bg-white hover:text-black transition-all duration-500">Concierge Login</a>
-                    @else
-                        <a href="/saas/login" class="text-xs uppercase tracking-widest font-semibold text-gray-400 hover:text-white transition-colors border-b border-transparent hover:border-white pb-1">Client Portal</a>
-                        <a href="/saas/login" class="border border-white/20 text-white px-6 py-2.5 text-xs uppercase tracking-widest font-semibold hover:bg-white hover:text-black transition-all duration-500">Concierge Login</a>
-                    @endif
+                    <a href="{{ route('auth.tenant.login') }}" class="text-xs uppercase tracking-widest font-semibold text-gray-400 hover:text-white transition-colors border-b border-transparent hover:border-white pb-1">Client Portal</a>
+                    <a href="{{ route('auth.admin.login') }}" class="border border-white/20 text-white px-6 py-2.5 text-xs uppercase tracking-widest font-semibold hover:bg-white hover:text-black transition-all duration-500">Concierge Login</a>
                 </div>
 
                 <!-- Mobile menu button -->
@@ -81,13 +70,8 @@
                 
                 <div class="pt-4 pb-2 border-t border-white/10">
                     <div class="flex flex-col gap-4 px-3">
-                        @if(!$isCentral)
-                            <a href="/tenant/login" class="text-xs uppercase tracking-widest font-semibold text-[#d4af37]">Client Portal</a>
-                            <a href="/admin/login" class="text-xs uppercase tracking-widest font-semibold text-white">Concierge Login</a>
-                        @else
-                            <a href="/saas/login" class="text-xs uppercase tracking-widest font-semibold text-[#d4af37]">Client Portal</a>
-                            <a href="/saas/login" class="text-xs uppercase tracking-widest font-semibold text-white">Concierge Login</a>
-                        @endif
+                        <a href="{{ route('auth.tenant.login') }}" class="text-xs uppercase tracking-widest font-semibold text-[#d4af37]">Client Portal</a>
+                        <a href="{{ route('auth.admin.login') }}" class="text-xs uppercase tracking-widest font-semibold text-white">Concierge Login</a>
                     </div>
                 </div>
             </div>

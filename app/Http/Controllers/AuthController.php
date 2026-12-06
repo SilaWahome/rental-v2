@@ -66,7 +66,7 @@ class AuthController extends Controller
 
             // Check panel access
             if ($panel === 'saas') {
-                if (!($user->isSuperAdmin() || $user->isAdmin() || in_array($user->email, ['silaswahomeg@gmail.com']))) {
+                if (!($user->isSuperAdmin() || $user->isAdmin())) {
                     Auth::guard('web')->logout();
                     return back()->withErrors(['email' => 'You do not have access to this panel.'])->withInput($request->only('email', 'panel'));
                 }
@@ -118,6 +118,29 @@ class AuthController extends Controller
 
         RateLimiter::hit($key, 60);
         return back()->withErrors(['email' => 'The provided credentials do not match our records.'])->withInput(['email' => $request->email]);
+    }
+
+    /**
+     * One-click functional demo login for the Tenant Portal
+     */
+    public function demoLogin(Request $request)
+    {
+        $demoTenant = \App\Models\Tenant::firstOrCreate(
+            ['email' => 'demo@luxehomes.com'],
+            [
+                'first_name' => 'Demo',
+                'last_name' => 'Tenant',
+                'phone' => '+256700000000',
+                'password' => 'password123',
+                'lease_provider' => 'LuxeHomes Demo',
+                'photo' => 'assets/luxury_1.png',
+            ]
+        );
+
+        Auth::guard('tenant')->login($demoTenant, false);
+        $request->session()->regenerate();
+
+        return redirect()->route('filament.tenant.pages.dashboard');
     }
 
     /**
