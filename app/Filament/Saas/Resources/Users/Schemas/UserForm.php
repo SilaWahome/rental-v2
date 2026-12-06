@@ -37,6 +37,9 @@ class UserForm
                 \Filament\Forms\Components\Toggle::make('is_suspended')
                     ->label('Suspended')
                     ->default(false),
+                \Filament\Forms\Components\DateTimePicker::make('active_until')
+                    ->label('Active Until (Validity)')
+                    ->helperText('Leave blank for unlimited validity.'),
             ]);
 
     }

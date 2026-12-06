@@ -66,6 +66,7 @@ class User extends Authenticatable implements FilamentUser, HasTenants
         'password',
         'role',
         'is_suspended',
+        'active_until',
     ];
 
     /**
@@ -89,6 +90,7 @@ class User extends Authenticatable implements FilamentUser, HasTenants
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_suspended' => 'boolean',
+            'active_until' => 'datetime',
         ];
     }
 
@@ -119,7 +121,16 @@ class User extends Authenticatable implements FilamentUser, HasTenants
 
     public function isSuspended(): bool
     {
-        return (bool) $this->is_suspended;
+        if ((bool) $this->is_suspended) {
+            return true;
+        }
+
+        return $this->isExpired();
+    }
+
+    public function isExpired(): bool
+    {
+        return $this->active_until !== null && $this->active_until->isPast();
     }
 
     public function isSuperAdmin(): bool
