@@ -38,8 +38,8 @@ class AdminPanelProvider extends PanelProvider
             )
             ->renderHook(
                 PanelsRenderHook::BODY_START,
-                fn () => session()->has('impersonator_id')
-                    ? '<div style="background:#d4af37;color:#070b19;padding:8px 16px;text-align:center;font-weight:700;font-size:13px;z-index:9999;">Impersonating Client/User &mdash; <a href="' . route('saas.stop-impersonating') . '" style="text-decoration:underline;margin-left:8px;">Return to SaaS Panel</a></div>'
+                fn () => session('impersonating_from_saas')
+                    ? '<div style="background:#d4af37;color:#070b19;padding:8px 16px;text-align:center;font-weight:700;font-size:13px;z-index:9999;">Impersonating ' . e(session('impersonated_name', 'Client')) . ' &mdash; <a href="' . route('saas.stop-impersonating') . '" style="text-decoration:underline;margin-left:8px;">Return to SaaS Panel</a></div>'
                     : '',
             )
             ->id('admin')
@@ -78,7 +78,6 @@ class AdminPanelProvider extends PanelProvider
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
-                AuthenticateSession::class,
                 ShareErrorsFromSession::class,
                 VerifyCsrfToken::class,
                 SubstituteBindings::class,

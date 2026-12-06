@@ -43,9 +43,12 @@ class ImpersonationController extends Controller
             $request->session()->put('impersonator_id', $current->id);
         }
 
+        session([
+            'impersonating_from_saas' => true,
+            'impersonated_name' => $client->name ?: $targetUser->name,
+        ]);
+
         Auth::guard('web')->login($targetUser);
-        $request->session()->put('password_hash_web', $targetUser->getAuthPassword());
-        $request->session()->save();
 
         return redirect()->to(route('filament.admin.pages.dashboard', ['tenant' => $client]));
     }
@@ -61,9 +64,12 @@ class ImpersonationController extends Controller
             $request->session()->put('impersonator_id', $current->id);
         }
 
+        session([
+            'impersonating_from_saas' => true,
+            'impersonated_name' => $user->name,
+        ]);
+
         Auth::guard('web')->login($user);
-        $request->session()->put('password_hash_web', $user->getAuthPassword());
-        $request->session()->save();
 
         $adminPanel = Filament::getPanel('admin');
         $firstTenant = $user->getTenants($adminPanel)->first();
@@ -85,12 +91,12 @@ class ImpersonationController extends Controller
     public function stop(Request $request)
     {
         $impersonatorId = $request->session()->pull('impersonator_id');
+        $request->session()->forget(['impersonating_from_saas', 'impersonated_name']);
+
         if ($impersonatorId) {
             $original = User::find($impersonatorId);
             if ($original) {
                 Auth::guard('web')->login($original);
-                $request->session()->put('password_hash_web', $original->getAuthPassword());
-                $request->session()->save();
             }
         }
 
